@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="description" content="Jewel Literary Magazine poster editor — edit Call for Submissions and Author Feature collage posters and export crisp 2160 × 2700 PNGs on desktop or mobile." />
+  <title>Jewel Press — Poster Editor</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpolygon points='20,2 27,8.5 20,15 13,8.5' fill='%23F07424'/%3E%3Cpath d='M5 14 L18.5 18.5 L18.5 36 L5 31.5 Z' fill='%23E7C21E'/%3E%3Cpath d='M35 14 L21.5 18.5 L21.5 36 L35 31.5 Z' fill='%23056FB1'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#inspector">Skip to editor controls</a>
+
+  <div class="app" id="appRoot">
+    <!-- Top Chrome -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" aria-label="Jewel Press">
+          <svg class="brand-mark" viewBox="0 0 36 36" width="22" height="22" fill="none" aria-hidden="true">
+            <polygon points="18,2 24,7.8 18,13.5 12,7.8" fill="#ED7425" />
+            <path d="M4 12.5 L16.8 16.8 L16.8 33 L4 28.6 Z" fill="#E7C21E" />
+            <path d="M32 12.5 L19.2 16.8 L19.2 33 L32 28.6 Z" fill="#0670B2" />
+          </svg>
+          <span class="brand-name">Jewel Press</span>
+        </div>
+
+        <nav class="template-switch" role="tablist" aria-label="Poster type">
+          <button type="button" class="tpl-btn active" data-template="submissions" role="tab" aria-selected="true">
+            <span class="label-full">Call for Submissions</span>
+            <span class="label-short">Submissions</span>
+          </button>
+          <button type="button" class="tpl-btn" data-template="author" role="tab" aria-selected="false">
+            <span class="label-full">Author Feature</span>
+            <span class="label-short">Author</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="history-group" role="group" aria-label="Undo and redo">
+          <button type="button" class="icon-btn" id="undoBtn" disabled title="Undo (⌘Z)" aria-label="Undo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="redoBtn" disabled title="Redo (⇧⌘Z)" aria-label="Redo">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-quiet desktop-only" id="copyBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copy</span>
+        </button>
+
+        <button type="button" class="btn btn-solid" id="exportBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 19h16" />
+          </svg>
+          <span id="exportLabel">Export PNG</span>
+          <kbd class="kbd-dark desktop-only">⌘E</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Split -->
+    <div class="workspace">
+      <!-- Live Poster Gallery Stage -->
+      <main class="stage" id="dropStage" aria-label="Poster preview">
+        <div class="canvas-stage-inner">
+          <div class="poster-shell" id="posterShell">
+            <canvas id="posterCanvas" width="2160" height="2700" aria-label="Live collage poster preview"></canvas>
+            <!-- Subtle hover/tap highlight box (pure pointer-events-none feedback) -->
+            <div class="zone-ring" id="zoneRing" aria-hidden="true">
+              <span class="zone-pill" id="zonePill">Edit</span>
+            </div>
+            <div class="drop-veil" aria-hidden="true">
+              <span>Drop photo onto poster</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bar">
+          <span class="stage-spec">2160 × 2700</span>
+          <span class="stage-sep" aria-hidden="true">/</span>
+          <span class="stage-hint" id="stageHint">Tap any part of the poster to edit</span>
+          <button type="button" class="stage-chip desktop-only" id="guideToggleBtn" aria-pressed="false" title="Show clickable edit regions">
+            Guides
+          </button>
+        </div>
+      </main>
+
+      <!-- Inspector Rail (Desktop) / Fluid Spring Bottom Sheet (Mobile) -->
+      <aside class="inspector" id="inspector" aria-label="Poster editor controls">
+        <!-- Mobile Drag Handle -->
+        <div class="sheet-handle-area" id="sheetHandle" role="button" tabindex="0" aria-label="Drag or tap to resize editor sheet">
+          <span class="sheet-pill" aria-hidden="true"></span>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="inspector-tabs" id="subTabs" role="tablist" aria-label="Call for Submissions sections">
+          <button type="button" class="itab active" data-tab="sub-head" role="tab" aria-selected="true">Headline</button>
+          <button type="button" class="itab" data-tab="sub-guide" role="tab" aria-selected="false">Guidelines</button>
+          <button type="button" class="itab" data-tab="sub-strips" role="tab" aria-selected="false">Strips</button>
+        </div>
+
+        <div class="inspector-tabs hidden" id="authTabs" role="tablist" aria-label="Author Feature sections">
+          <button type="button" class="itab active" data-tab="auth-photo" role="tab" aria-selected="true">Portrait</button>
+          <button type="button" class="itab" data-tab="auth-text" role="tab" aria-selected="false">Text</button>
+          <button type="button" class="itab" data-tab="auth-strips" role="tab" aria-selected="false">Strips</button>
+          <button type="button" class="itab" data-tab="auth-saved" role="tab" aria-selected="false">
+            Saved
+            <span class="count-badge" id="savedCount">0</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Tab Panels -->
+        <div class="inspector-body" id="inspectorBody">
+          <!-- ═══ SUBMISSIONS: HEADLINE ═══ -->
+          <section class="tab-panel active" id="panel-sub-head" role="tabpanel">
+            <div class="panel-header">
+              <h2>Headline &amp; genres</h2>
+              <button type="button" class="text-action" id="resetSubBtn">Reset defaults</button>
+            </div>
+
+            <div class="row-2">
+              <label class="field">
+                <span>Notebook line 1</span>
+                <input type="text" id="sMain1" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Notebook line 2</span>
+                <input type="text" id="sMain2" autocomplete="off" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Orange stamp</span>
+              <input type="text" id="sStamp" autocomplete="off" />
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span>Top-left heading</span>
+              <input type="text" id="sAcceptHead" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Accepted genres <small>one per line</small></span>
+              <textarea id="sAcceptList" rows="3"></textarea>
+            </label>
+          </section>
+
+          <!-- ═══ SUBMISSIONS: GUIDELINES ═══ -->
+          <section class="tab-panel" id="panel-sub-guide" role="tabpanel">
+            <div class="panel-header">
+              <h2>Guidelines &amp; email</h2>
+            </div>
+
+            <label class="field">
+              <span>Cream note heading</span>
+              <input type="text" id="sGuideHead" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Bullet lines <small>one per line</small></span>
+              <textarea id="sGuideList" rows="5"></textarea>
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span>Email tape strip</span>
+              <input type="email" id="sEmail" autocomplete="off" inputmode="email" />
+            </label>
+          </section>
+
+          <!-- ═══ SUBMISSIONS: STRIPS ═══ -->
+          <section class="tab-panel" id="panel-sub-strips" role="tabpanel">
+            <div class="panel-header">
+              <h2>Bottom right strips</h2>
+            </div>
+
+            <label class="field">
+              <span>Cream limits strip <small>up to 2 lines</small></span>
+              <textarea id="sLimits" rows="2"></textarea>
+            </label>
+
+            <div class="row-2">
+              <label class="field">
+                <span>Subject label</span>
+                <input type="text" id="sSubHead" autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Subject line</span>
+                <input type="text" id="sSubVal" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span>Social handle <small>IG · FB · X</small></span>
+              <input type="text" id="sFooter" autocomplete="off" placeholder="@JewelLitMag" />
+            </label>
+          </section>
+
+          <!-- ═══ AUTHOR: PORTRAIT ═══ -->
+          <section class="tab-panel" id="panel-auth-photo" role="tabpanel">
+            <div class="panel-header">
+              <h2>Author portrait</h2>
+              <button type="button" class="text-action" id="resetPhotoBtn">Reset framing</button>
+            </div>
+
+            <div class="photo-card" id="photoDrop" tabindex="0" role="button" aria-label="Choose or replace author photo">
+              <input type="file" id="photoInput" accept="image/*" hidden />
+              <div class="photo-thumb" id="photoThumb"></div>
+              <div class="photo-meta">
+                <strong id="photoTitle">Choose author photo</strong>
+                <span id="photoSub">Gallery, camera, or transparent PNG</span>
+              </div>
+              <span class="photo-cta">Upload</span>
+            </div>
+
+            <!-- Shape / Sticker Mode -->
+            <div class="control-block">
+              <div class="control-label">Sticker style</div>
+              <div class="seg-control seg-4" role="group" aria-label="Portrait sticker shape">
+                <button type="button" class="seg-btn active" data-shape="cutout">Cutout</button>
+                <button type="button" class="seg-btn" data-shape="torn">Torn</button>
+                <button type="button" class="seg-btn" data-shape="arch">Arch</button>
+                <button type="button" class="seg-btn" data-shape="circle">Circle</button>
+              </div>
+            </div>
+
+            <!-- Tone Mode -->
+            <div class="control-block">
+              <div class="control-label">Tone</div>
+              <div class="seg-control seg-3" role="group" aria-label="Portrait color tone">
+                <button type="button" class="seg-btn active" data-filter="bw">Mono</button>
+                <button type="button" class="seg-btn" data-filter="color">Color</button>
+                <button type="button" class="seg-btn" data-filter="warm">Warm</button>
+              </div>
+            </div>
+
+            <!-- Scale & White Outline Sliders -->
+            <label class="slider-block">
+              <div class="slider-head">
+                <span>Zoom</span>
+                <span class="num" id="zoomVal">1.00×</span>
+              </div>
+              <input type="range" id="photoZoom" min="0.7" max="2.4" step="0.02" value="1" />
+            </label>
+
+            <label class="slider-block">
+              <div class="slider-head">
+                <span>White sticker border</span>
+                <span class="num" id="outlineVal">12 px</span>
+              </div>
+              <input type="range" id="outlineWidth" min="0" max="24" step="1" value="12" />
+            </label>
+
+            <!-- Non-destructive Backdrop Eraser (for uploaded plain-wall photos) -->
+            <div class="backdrop-box" id="backdropBox">
+              <div class="slider-head">
+                <span>Plain backdrop cutout</span>
+                <span class="num" id="bgThreshVal">Off</span>
+              </div>
+              <input type="range" id="bgThreshold" min="0" max="85" step="1" value="0" />
+              <p class="helper" id="bgHelper">Upload a photo to trim a plain background, or pick Torn / Arch / Circle above for busy backgrounds.</p>
+            </div>
+
+            <div class="inline-actions">
+              <button type="button" class="btn-outline" id="useSampleBtn">Use sample cutout</button>
+              <button type="button" class="btn-outline" id="centerPhotoBtn">Center portrait</button>
+            </div>
+          </section>
+
+          <!-- ═══ AUTHOR: TEXT ═══ -->
+          <section class="tab-panel" id="panel-auth-text" role="tabpanel">
+            <div class="panel-header">
+              <h2>Writer &amp; piece</h2>
+              <button type="button" class="text-action" id="clearAuthorBtn">New writer</button>
+            </div>
+
+            <!-- One-tap Genre Presets -->
+            <div class="control-block">
+              <div class="control-label">Quick genre preset</div>
+              <div class="preset-chips" role="group" aria-label="Apply genre labels">
+                <button type="button" class="chip-btn active" data-preset="poetry">Poetry</button>
+                <button type="button" class="chip-btn" data-preset="fiction">Fiction</button>
+                <button type="button" class="chip-btn" data-preset="nonfiction">Nonfiction</button>
+                <button type="button" class="chip-btn" data-preset="interview">Interview</button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Writer name</span>
+              <input type="text" id="aName" class="input-emphasis" autocomplete="off" placeholder="Joshua Umahi" />
+            </label>
+
+            <label class="field">
+              <span>Piece title</span>
+              <input type="text" id="aTitle" class="input-emphasis" autocomplete="off" placeholder="SCALE THEORY" />
+            </label>
+
+            <div class="row-2">
+              <label class="field">
+                <span>Orange stamp</span>
+                <input type="text" id="aStamp" autocomplete="off" placeholder="POEM" />
+              </label>
+              <label class="field">
+                <span>Social handle</span>
+                <input type="text" id="aHandle" autocomplete="off" placeholder="@JewelLitMag" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Top-left column label <small>one per line</small></span>
+              <textarea id="aColumn" rows="3"></textarea>
+            </label>
+          </section>
+
+          <!-- ═══ AUTHOR: STRIPS ═══ -->
+          <section class="tab-panel" id="panel-auth-strips" role="tabpanel">
+            <div class="panel-header">
+              <h2>Torn paper strips</h2>
+            </div>
+
+            <label class="field">
+              <span>Bottom-left cream strip</span>
+              <textarea id="aSpotlight" rows="2"></textarea>
+            </label>
+
+            <label class="field">
+              <span>Bottom-left orange button</span>
+              <input type="text" id="aCta" autocomplete="off" />
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="field">
+              <span>Bottom-right cream role tag</span>
+              <input type="text" id="aRole" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span>Bottom-right blue column line</span>
+              <input type="text" id="aColName" autocomplete="off" />
+            </label>
+          </section>
+
+          <!-- ═══ AUTHOR: SAVED WRITERS ═══ -->
+          <section class="tab-panel" id="panel-auth-saved" role="tabpanel">
+            <div class="panel-header">
+              <h2>Saved writers</h2>
+              <button type="button" class="btn-small" id="saveAuthorBtn">Save current</button>
+            </div>
+            <div class="saved-list" id="savedList">
+              <div class="empty-state">
+                <strong>No saved cards yet</strong>
+                <p>Save a writer card to switch back to their name, title, and portrait later in one tap.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Transient Status Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/logo-data.js"></script>
+  <script src="assets/books-data.js"></script>
+  <script src="assets/author-data.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
