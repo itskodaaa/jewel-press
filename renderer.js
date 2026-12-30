@@ -660,22 +660,20 @@ window.JP_GENRE_PRESETS = {
     else ctx.filter = 'contrast(1.04) saturate(1.05)';
   }
 
-  function drawAuthorPortrait(ctx, img, a, hasLeftStrips = false) {
+  function drawAuthorPortrait(ctx, img, a) {
     const shape = a.shape || 'cutout';
     const outlinePx = a.outlineWidth ?? 12;
     const zoom = a.zoom || 1;
     const ox = a.offsetX || 0;
     const oy = a.offsetY || 0;
-    // Shift portrait cleanly left-of-center when left strips are hidden so right-side strips never cut across the photo!
-    const centerX = hasLeftStrips ? W * 0.495 : W * 0.325;
 
     if (shape === 'cutout') {
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
-      const scale = ((hasLeftStrips ? 700 : 680) / ih) * zoom;
+      const scale = (700 / ih) * zoom;
       const dw = iw * scale;
       const dh = ih * scale;
-      const dx = (hasLeftStrips ? W * 0.495 : W * 0.345) - dw / 2 + ox * 260;
+      const dx = W * 0.495 - dw / 2 + ox * 260;
       const dy = H + 4 - dh + oy * 260;
 
       if (outlinePx > 0) {
@@ -720,10 +718,10 @@ window.JP_GENRE_PRESETS = {
     }
 
     // Shaped sticker frames (Torn Paper / Arch / Circle) — lets ANY regular photo look great!
-    const fw = shape === 'circle' ? (hasLeftStrips ? 540 : 492) : (hasLeftStrips ? 510 : 464);
-    const fh = shape === 'circle' ? (hasLeftStrips ? 540 : 492) : (hasLeftStrips ? 620 : 570);
-    const fx = centerX - fw / 2;
-    const fy = shape === 'circle' ? (hasLeftStrips ? 688 : 746) : (hasLeftStrips ? 668 : 706);
+    const fw = shape === 'circle' ? 540 : 510;
+    const fh = shape === 'circle' ? 540 : 620;
+    const fx = W * 0.495 - fw / 2;
+    const fy = shape === 'circle' ? 688 : 668;
     const pad = Math.max(8, outlinePx + 4);
 
     ctx.save();
@@ -1003,16 +1001,13 @@ window.JP_GENRE_PRESETS = {
       }
     });
 
-    const spLines = String(a.spotlight || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2);
-    const cta = String(a.cta || '').trim().toUpperCase();
-    const hasLeftStrips = spLines.length > 0 || cta.length > 0;
-
     let portraitRect = null;
     if (assets.author) {
-      portraitRect = drawAuthorPortrait(ctx, assets.author, a, hasLeftStrips);
+      portraitRect = drawAuthorPortrait(ctx, assets.author, a);
     }
 
     // Bottom-left cream strip (hidden automatically when left blank!)
+    const spLines = String(a.spotlight || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2);
     if (spLines.length) {
       drawTornStrip(ctx, 76, 1084, 316, 112, '#FAF1C7', -0.8, 901, 5.2, true);
       ctx.save();
@@ -1027,6 +1022,7 @@ window.JP_GENRE_PRESETS = {
     }
 
     // Bottom-left orange CTA button (hidden automatically when left blank!)
+    const cta = String(a.cta || '').trim().toUpperCase();
     if (cta) {
       drawTornStrip(ctx, 80, 1196, 326, 80, '#EE7527', -0.6, 902, 5.2, true);
       ctx.save();
@@ -1043,8 +1039,7 @@ window.JP_GENRE_PRESETS = {
       ctx.restore();
     }
 
-    const rx = hasLeftStrips ? 626 : 646;
-    const rw = hasLeftStrips ? 376 : 366;
+    const rx = 626, rw = 376;
     const roleStr = String(a.role || '').trim().toUpperCase();
     if (roleStr) {
       drawTornStrip(ctx, rx, 1006, rw, 80, '#FAF1C7', -0.6, 911, 5.0, true);
@@ -1105,15 +1100,14 @@ window.JP_GENRE_PRESETS = {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    const pz = portraitRect || { x: hasLeftStrips ? 350 : 120, y: 690, w: 460, h: 490 };
     const zones = [
       { id: 'aColumn', tab: 'auth-text', label: 'Edit label', x: 84, y: Math.max(60, colTopY - 12), w: 230, h: 120 },
       { id: 'aStamp', tab: 'auth-text', label: 'Edit stamp', x: 760, y: 660, w: 150, h: 150 },
       { id: 'aTitle', tab: 'auth-text', label: 'Edit title', x: 150, y: 360, w: 740, h: 300 },
-      { id: 'aRole', tab: 'auth-strips', label: 'Edit role', x: rx - 4, y: 1002, w: rw + 10, h: 84 },
-      { id: 'aName', tab: 'auth-text', label: 'Edit writer name', x: rx - 4, y: 1084, w: rw + 10, h: 104 },
-      { id: 'aHandle', tab: 'auth-strips', label: 'Edit handle', x: rx - 4, y: 1188, w: rw + 10, h: 98 },
-      { id: 'photoDrop', tab: 'auth-photo', label: 'Drag or tap portrait', x: pz.x, y: pz.y, w: Math.min(pz.w, rx - pz.x), h: pz.h, isPortrait: true },
+      { id: 'aRole', tab: 'auth-strips', label: 'Edit role', x: 622, y: 1002, w: 386, h: 84 },
+      { id: 'aName', tab: 'auth-text', label: 'Edit writer name', x: 622, y: 1084, w: 386, h: 104 },
+      { id: 'aHandle', tab: 'auth-strips', label: 'Edit handle', x: 622, y: 1188, w: 386, h: 98 },
+      { id: 'photoDrop', tab: 'auth-photo', label: 'Drag or tap portrait', x: 350, y: 660, w: 320, h: 520, isPortrait: true },
     ];
     if (spLines.length) zones.push({ id: 'aSpotlight', tab: 'auth-strips', label: 'Edit spotlight', x: 72, y: 1080, w: 326, h: 118 });
     if (cta) zones.push({ id: 'aCta', tab: 'auth-strips', label: 'Edit button', x: 76, y: 1194, w: 336, h: 86 });
