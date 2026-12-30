@@ -28,14 +28,15 @@ window.JP_SUB_DEFAULTS = {
 };
 
 window.JP_AUTH_DEFAULTS = {
-  column: 'WEEKLY\nPOETRY\nCOLUMN',
+  column: 'READ',
   title: 'SCALE THEORY',
+  titleFont: 'sans',
   stamp: 'POEM',
-  spotlight: 'POETRY\nSPOTLIGHT',
-  cta: 'READ HERE',
+  spotlight: '',
+  cta: '',
   role: 'FEATURED POET',
   name: 'JOSHUA UMAHI',
-  colName: 'POETRY COLUMN',
+  colName: '',
   handle: '@JewelLitMag',
   filter: 'bw',
   shape: 'cutout',
@@ -50,35 +51,35 @@ window.JP_AUTH_DEFAULTS = {
 window.JP_GENRE_PRESETS = {
   poetry: {
     label: 'Poetry',
-    column: 'WEEKLY\nPOETRY\nCOLUMN',
+    column: 'READ',
     stamp: 'POEM',
-    spotlight: 'POETRY\nSPOTLIGHT',
+    spotlight: '',
     role: 'FEATURED POET',
-    colName: 'POETRY COLUMN',
+    colName: '',
   },
   fiction: {
     label: 'Fiction',
-    column: 'WEEKLY\nFICTION\nCOLUMN',
+    column: 'READ',
     stamp: 'STORY',
-    spotlight: 'FICTION\nSPOTLIGHT',
+    spotlight: '',
     role: 'FEATURED WRITER',
-    colName: 'FICTION COLUMN',
+    colName: '',
   },
   nonfiction: {
     label: 'Nonfiction',
-    column: 'CREATIVE\nNONFICTION\nCOLUMN',
+    column: 'READ',
     stamp: 'ESSAY',
-    spotlight: 'ESSAY\nSPOTLIGHT',
+    spotlight: '',
     role: 'FEATURED ESSAYIST',
-    colName: 'NONFICTION COLUMN',
+    colName: '',
   },
   interview: {
     label: 'Interview',
-    column: 'AUTHOR\nINTERVIEW\nSERIES',
+    column: 'READ',
     stamp: 'Q&A',
-    spotlight: 'WRITER\nSPOTLIGHT',
+    spotlight: '',
     role: 'FEATURED GUEST',
-    colName: 'AUTHOR INTERVIEW',
+    colName: '',
   },
 };
 
@@ -89,6 +90,7 @@ window.JP_GENRE_PRESETS = {
 
   const FONT_COND = '"Oswald", "Anton", "Arial Narrow", sans-serif';
   const FONT_DISP = '"Oswald", "Bebas Neue", "Anton", sans-serif';
+  const FONT_SERIF = '"Playfair Display", Georgia, serif';
   const FONT_SANS = '"Montserrat", system-ui, sans-serif';
 
   function makeRand(seed) {
@@ -910,31 +912,90 @@ window.JP_GENRE_PRESETS = {
   }
 
   /* ── Render Author Feature ── */
+  function wrapTitleLines(ctx, text, maxW) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return ['SCALE THEORY'];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = cur + ' ' + words[i];
+      if (ctx.measureText(test).width <= maxW) cur = test;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+
   function renderAuthor(ctx, a, assets) {
     drawCollageBackdrop(ctx, assets.logo);
 
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `800 31px ${FONT_SANS}`;
-    const cLines = String(a.column || 'WEEKLY\nPOETRY\nCOLUMN').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 3);
-    cLines.forEach((ln, i) => ctx.fillText(ln, 98, 98 + i * 36));
-    ctx.restore();
+    // Top-left label dynamically tucked cleanly right above the arrow (works for "READ" or 2-3 lines!)
+    const cLines = String(a.column || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 3);
+    const arrowStartY = 204;
+    let colTopY = 128;
+    if (cLines.length) {
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#FFFFFF';
+      const cSz = cLines.length === 1 ? 42 : 31;
+      const cLead = cLines.length === 1 ? 46 : 36;
+      ctx.font = `800 ${cSz}px ${FONT_SANS}`;
+      const blockH = cLines.length * cLead;
+      colTopY = arrowStartY - 14 - blockH;
+      cLines.forEach((ln, i) => ctx.fillText(ln, cLines.length === 1 ? 112 : 98, colTopY + i * cLead));
+      ctx.restore();
+    }
 
-    drawSmoothArrow(ctx, 168, 214, 184, 266, 250, 206, 280, 264, '#FFFFFF', 6.2);
+    // Slightly longer, smoother downward-right arrow hugging closer to "READ"
+    drawSmoothArrow(ctx, 162, arrowStartY, 178, 266, 250, 206, 286, 276, '#FFFFFF', 6.5);
 
     drawNotebookShell(ctx, (c, { y0, nh }, pass) => {
       if (pass === 'inside') {
-        const title = (a.title || 'SCALE THEORY').toUpperCase();
-        if (title.length <= 15) {
-          drawDistressedText(c, title, -6, y0 + 240, `700 220px ${FONT_COND}`, '#0B0D0F', 515, 720, 1.38);
-        } else {
-          const words = title.split(/\s+/);
-          const mid = Math.ceil(words.length / 2);
-          drawDistressedText(c, words.slice(0, mid).join(' '), -6, y0 + 168, `700 156px ${FONT_COND}`, '#0B0D0F', 515, 690, 1.15);
-          drawDistressedText(c, words.slice(mid).join(' '), -6, y0 + 312, `700 156px ${FONT_COND}`, '#0B0D0F', 616, 690, 1.15);
+        const rawTitle = String(a.title || 'SCALE THEORY').trim();
+        const mode = a.titleFont || 'sans';
+        const isUpper = mode !== 'serif';
+        const title = isUpper ? rawTitle.toUpperCase() : rawTitle;
+        const maxW = 706;
+
+        const fontSpec = (sz) => {
+          if (mode === 'serif') return `800 ${sz}px ${FONT_SERIF}`;
+          if (mode === 'condensed') return `700 ${sz}px ${FONT_COND}`;
+          return `900 ${sz}px ${FONT_SANS}`;
+        };
+        const stretchY = mode === 'condensed' ? 1.08 : 1.0;
+
+        // Pick largest crisp readable size fitting cleanly between spiral punches and portrait head!
+        let sz = mode === 'condensed' ? 176 : mode === 'serif' ? 120 : 114;
+        let lines = [];
+        c.font = fontSpec(sz);
+        lines = wrapTitleLines(c, title, maxW);
+        while (sz > 50 && (lines.length > 3 || lines.some(l => c.measureText(l).width > maxW))) {
+          sz -= 4;
+          c.font = fontSpec(sz);
+          lines = wrapTitleLines(c, title, maxW);
         }
+        // Keep 3-line titles cleanly clear of both the top notebook punches and bottom head
+        if (lines.length >= 3 && sz > (mode === 'condensed' ? 106 : 84)) {
+          sz = mode === 'condensed' ? 106 : 84;
+        }
+        // Keep a nice balanced 2-line split for 2-word titles like "SCALE THEORY" in sans/serif
+        if (lines.length === 1 && title.split(/\s+/).length === 2 && mode !== 'condensed') {
+          const w = title.split(/\s+/);
+          const trySz = Math.min(mode === 'serif' ? 124 : 118, sz + 22);
+          c.font = fontSpec(trySz);
+          if (w.every(part => c.measureText(part).width <= maxW)) {
+            sz = trySz;
+            lines = w;
+          }
+        }
+
+        const lead = Math.round(sz * (mode === 'condensed' ? 1.00 : 1.04));
+        const centerBase = lines.length >= 3 ? y0 + 216 : lines.length === 2 ? y0 + 216 : y0 + 222;
+        const firstY = centerBase - ((lines.length - 1) * lead) / 2;
+        lines.forEach((ln, i) => {
+          drawDistressedText(c, ln, -4, firstY + i * lead, fontSpec(sz), '#0B0D0F', 515 + i * 101, maxW + 10, stretchY);
+        });
       } else {
         drawOrangeStamp(c, 288, y0 + nh - 122, 62, a.stamp || 'POEM', -11, '#0D1C2C', 0.72, 1.24);
       }
@@ -945,49 +1006,58 @@ window.JP_GENRE_PRESETS = {
       portraitRect = drawAuthorPortrait(ctx, assets.author, a);
     }
 
-    drawTornStrip(ctx, 76, 1084, 316, 112, '#FAF1C7', -0.8, 901, 5.2, true);
-    ctx.save();
-    ctx.translate(76 + 316 / 2, 1084 + 112 / 2);
-    ctx.rotate((-0.8 * Math.PI) / 180);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#0D1C2C';
-    const spLines = String(a.spotlight || 'POETRY\nSPOTLIGHT').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2);
-    ctx.font = `800 32px ${FONT_SANS}`;
-    spLines.forEach((ln, i) => ctx.fillText(ln, -128, spLines.length === 1 ? 0 : i === 0 ? -18 : 18));
-    ctx.restore();
+    // Bottom-left cream strip (hidden automatically when left blank!)
+    const spLines = String(a.spotlight || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 2);
+    if (spLines.length) {
+      drawTornStrip(ctx, 76, 1084, 316, 112, '#FAF1C7', -0.8, 901, 5.2, true);
+      ctx.save();
+      ctx.translate(76 + 316 / 2, 1084 + 112 / 2);
+      ctx.rotate((-0.8 * Math.PI) / 180);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0D1C2C';
+      ctx.font = `800 32px ${FONT_SANS}`;
+      spLines.forEach((ln, i) => ctx.fillText(ln, -128, spLines.length === 1 ? 0 : i === 0 ? -18 : 18));
+      ctx.restore();
+    }
 
-    drawTornStrip(ctx, 80, 1196, 326, 80, '#EE7527', -0.6, 902, 5.2, true);
-    ctx.save();
-    ctx.translate(80 + 326 / 2, 1196 + 80 / 2);
-    ctx.rotate((-0.6 * Math.PI) / 180);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FFFFFF';
-    const cta = (a.cta || 'READ HERE').toUpperCase();
-    ctx.font = `800 30px ${FONT_SANS}`;
-    const cw = ctx.measureText(cta).width;
-    const startX = -((cw + 44) / 2);
-    ctx.fillText(cta, startX, 2);
-    drawStraightArrow(ctx, startX + cw + 14, 1, 28, '#FFFFFF', 4.6);
-    ctx.restore();
+    // Bottom-left orange CTA button (hidden automatically when left blank!)
+    const cta = String(a.cta || '').trim().toUpperCase();
+    if (cta) {
+      drawTornStrip(ctx, 80, 1196, 326, 80, '#EE7527', -0.6, 902, 5.2, true);
+      ctx.save();
+      ctx.translate(80 + 326 / 2, 1196 + 80 / 2);
+      ctx.rotate((-0.6 * Math.PI) / 180);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `800 30px ${FONT_SANS}`;
+      const cw = ctx.measureText(cta).width;
+      const startX = -((cw + 44) / 2);
+      ctx.fillText(cta, startX, 2);
+      drawStraightArrow(ctx, startX + cw + 14, 1, 28, '#FFFFFF', 4.6);
+      ctx.restore();
+    }
 
     const rx = 626, rw = 376;
-    drawTornStrip(ctx, rx, 1006, rw, 80, '#FAF1C7', -0.6, 911, 5.0, true);
-    ctx.save();
-    ctx.translate(rx + rw / 2, 1006 + 80 / 2);
-    ctx.rotate((-0.6 * Math.PI) / 180);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#0D1C2C';
-    let rSz = 29;
-    ctx.font = `800 ${rSz}px ${FONT_SANS}`;
-    while (rSz > 18 && ctx.measureText((a.role || '').toUpperCase()).width > rw - 38) {
-      rSz -= 1;
+    const roleStr = String(a.role || '').trim().toUpperCase();
+    if (roleStr) {
+      drawTornStrip(ctx, rx, 1006, rw, 80, '#FAF1C7', -0.6, 911, 5.0, true);
+      ctx.save();
+      ctx.translate(rx + rw / 2, 1006 + 80 / 2);
+      ctx.rotate((-0.6 * Math.PI) / 180);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0D1C2C';
+      let rSz = 29;
       ctx.font = `800 ${rSz}px ${FONT_SANS}`;
+      while (rSz > 18 && ctx.measureText(roleStr).width > rw - 38) {
+        rSz -= 1;
+        ctx.font = `800 ${rSz}px ${FONT_SANS}`;
+      }
+      ctx.fillText(roleStr, 0, 2);
+      ctx.restore();
     }
-    ctx.fillText((a.role || 'FEATURED POET').toUpperCase(), 0, 2);
-    ctx.restore();
 
     drawTornStrip(ctx, rx, 1084, rw, 104, '#0D1C2C', -0.4, 912, 5.2, true);
     ctx.save();
@@ -1006,16 +1076,22 @@ window.JP_GENRE_PRESETS = {
     ctx.fillText(nStr, 0, 2);
     ctx.restore();
 
+    // Bottom-right blue strip: centers social handle cleanly when column line is removed!
+    const colStr = String(a.colName || '').trim().toUpperCase();
     drawTornStrip(ctx, rx, 1188, rw, 94, '#0670B2', -0.3, 913, 5.2, true);
     ctx.save();
     ctx.translate(rx + rw / 2, 1188 + 94 / 2);
     ctx.rotate((-0.3 * Math.PI) / 180);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FAF6E8';
-    ctx.font = `800 26px ${FONT_SANS}`;
-    ctx.fillText((a.colName || 'POETRY COLUMN').toUpperCase(), 0, -17);
-    drawSocialRow(ctx, 0, 17, a.handle || '@JewelLitMag', '#F5F7FA', 11.5, 23);
+    if (colStr) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FAF6E8';
+      ctx.font = `800 26px ${FONT_SANS}`;
+      ctx.fillText(colStr, 0, -17);
+      drawSocialRow(ctx, 0, 17, a.handle || '@JewelLitMag', '#F5F7FA', 11.5, 23);
+    } else {
+      drawSocialRow(ctx, 0, 1, a.handle || '@JewelLitMag', '#FAF6E8', 13.5, 25);
+    }
     ctx.restore();
 
     ctx.save();
@@ -1024,20 +1100,19 @@ window.JP_GENRE_PRESETS = {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    return {
-      zones: [
-        { id: 'aColumn', tab: 'auth-text', label: 'Edit column', x: 84, y: 84, w: 230, h: 136 },
-        { id: 'aStamp', tab: 'auth-text', label: 'Edit stamp', x: 760, y: 660, w: 150, h: 150 },
-        { id: 'aTitle', tab: 'auth-text', label: 'Edit title', x: 150, y: 360, w: 740, h: 300 },
-        { id: 'aSpotlight', tab: 'auth-strips', label: 'Edit spotlight', x: 72, y: 1080, w: 326, h: 118 },
-        { id: 'aCta', tab: 'auth-strips', label: 'Edit button', x: 76, y: 1194, w: 336, h: 86 },
-        { id: 'aRole', tab: 'auth-strips', label: 'Edit role', x: 622, y: 1002, w: 386, h: 84 },
-        { id: 'aName', tab: 'auth-text', label: 'Edit writer name', x: 622, y: 1084, w: 386, h: 104 },
-        { id: 'aHandle', tab: 'auth-strips', label: 'Edit handle', x: 622, y: 1188, w: 386, h: 98 },
-        { id: 'photoDrop', tab: 'auth-photo', label: 'Drag or tap portrait', x: 350, y: 660, w: 320, h: 520, isPortrait: true },
-      ],
-      portraitRect,
-    };
+    const zones = [
+      { id: 'aColumn', tab: 'auth-text', label: 'Edit label', x: 84, y: Math.max(60, colTopY - 12), w: 230, h: 120 },
+      { id: 'aStamp', tab: 'auth-text', label: 'Edit stamp', x: 760, y: 660, w: 150, h: 150 },
+      { id: 'aTitle', tab: 'auth-text', label: 'Edit title', x: 150, y: 360, w: 740, h: 300 },
+      { id: 'aRole', tab: 'auth-strips', label: 'Edit role', x: 622, y: 1002, w: 386, h: 84 },
+      { id: 'aName', tab: 'auth-text', label: 'Edit writer name', x: 622, y: 1084, w: 386, h: 104 },
+      { id: 'aHandle', tab: 'auth-strips', label: 'Edit handle', x: 622, y: 1188, w: 386, h: 98 },
+      { id: 'photoDrop', tab: 'auth-photo', label: 'Drag or tap portrait', x: 350, y: 660, w: 320, h: 520, isPortrait: true },
+    ];
+    if (spLines.length) zones.push({ id: 'aSpotlight', tab: 'auth-strips', label: 'Edit spotlight', x: 72, y: 1080, w: 326, h: 118 });
+    if (cta) zones.push({ id: 'aCta', tab: 'auth-strips', label: 'Edit button', x: 76, y: 1194, w: 336, h: 86 });
+
+    return { zones, portraitRect };
   }
 
   window.renderJewelPoster = function renderJewelPoster(canvas, state, assets) {

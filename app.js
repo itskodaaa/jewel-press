@@ -11,7 +11,7 @@
 'use strict';
 
 (function () {
-  const STORAGE_KEY = 'jewel_press_studio_v5';
+  const STORAGE_KEY = 'jewel_press_studio_v6';
   const SAVED_KEY = 'jewel_press_authors_v2';
   const $ = (id) => document.getElementById(id);
 
@@ -374,7 +374,7 @@
   function detectActiveGenrePreset() {
     const a = state.author;
     for (const [key, p] of Object.entries(window.JP_GENRE_PRESETS)) {
-      if (a.stamp.toUpperCase() === p.stamp && a.colName.toUpperCase() === p.colName) return key;
+      if ((a.stamp || '').toUpperCase() === p.stamp) return key;
     }
     return null;
   }
@@ -427,6 +427,9 @@
     });
     document.querySelectorAll('[data-shape]').forEach((b) => {
       b.classList.toggle('active', b.dataset.shape === (state.author.shape || 'cutout'));
+    });
+    document.querySelectorAll('[data-titlefont]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.titlefont === (state.author.titleFont || 'sans'));
     });
 
     const activePreset = detectActiveGenrePreset();
@@ -1058,6 +1061,16 @@
     bindInput('aRole', (v) => { state.author.role = v; });
     bindInput('aColName', (v) => { state.author.colName = v; });
 
+    document.querySelectorAll('[data-titlefont]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.author.titleFont = btn.dataset.titlefont;
+        syncUI();
+        saveState();
+        pushHistory(true);
+        scheduleRender();
+      });
+    });
+
     // One-tap Genre Presets
     document.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1255,6 +1268,13 @@
     sheet.init();
     pushHistory(true);
     scheduleRender();
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('900 96px "Montserrat"'),
+        document.fonts.load('800 96px "Playfair Display"'),
+        document.fonts.load('700 96px "Oswald"'),
+      ]).then(() => scheduleRender()).catch(() => {});
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => scheduleRender());
     }

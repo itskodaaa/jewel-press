@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -316,6 +316,15 @@
               <input type="text" id="aTitle" class="input-emphasis" autocomplete="off" placeholder="SCALE THEORY" />
             </label>
 
+            <div class="control-block">
+              <div class="control-label">Title font</div>
+              <div class="seg-control seg-3" role="group" aria-label="Piece title font style">
+                <button type="button" class="seg-btn active" data-titlefont="sans">Clean Sans</button>
+                <button type="button" class="seg-btn" data-titlefont="serif">Serif</button>
+                <button type="button" class="seg-btn" data-titlefont="condensed">Condensed</button>
+              </div>
+            </div>
+
             <div class="row-2">
               <label class="field">
                 <span>Orange stamp</span>
@@ -340,13 +349,13 @@
             </div>
 
             <label class="field">
-              <span>Bottom-left cream strip</span>
-              <textarea id="aSpotlight" rows="2"></textarea>
+              <span>Bottom-left cream strip <small>leave blank to hide</small></span>
+              <textarea id="aSpotlight" rows="2" placeholder="Optional label"></textarea>
             </label>
 
             <label class="field">
-              <span>Bottom-left orange button</span>
-              <input type="text" id="aCta" autocomplete="off" />
+              <span>Bottom-left orange button <small>leave blank to hide</small></span>
+              <input type="text" id="aCta" autocomplete="off" placeholder="Optional button" />
             </label>
 
             <div class="divider"></div>
@@ -357,8 +366,8 @@
             </label>
 
             <label class="field">
-              <span>Bottom-right blue column line</span>
-              <input type="text" id="aColName" autocomplete="off" />
+              <span>Bottom-right blue column line <small>leave blank to hide</small></span>
+              <input type="text" id="aColName" autocomplete="off" placeholder="Optional subtitle" />
             </label>
           </section>
 
